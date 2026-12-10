@@ -1,0 +1,62 @@
+--- a/modules/map-info.ahk
++++ b/modules/map-info.ahk
+@@ -292,6 +292,12 @@
+ 	local
+ 	global vars
+ 
++	If (InStr(line, Chr(0x4E00)) || RegExMatch(line, "[\x{3400}-\x{9FFF}]"))
++	{
++		text := RegExReplace(line, "[^\p{L}]"), value := RegExReplace(line, "[^0-9.]")
++		Return
++	}
++
+ 	If !vars.poe_version && Lang_Match(line, vars.lang.mods_contract_alert, 0) ;remove the %-value from "per x% alert level" contract-mods
+ 		remove := SubStr(line, InStr(line, vars.lang.mods_contract_alert.1)), remove := SubStr(remove, 1, InStr(remove, vars.lang.mods_contract_alert.2) + StrLen(vars.lang.mods_contract_alert.2) - 1)
+ 		, remove2 := Lang_Trim(remove, vars.lang.mods_contract_alert), line := LLK_StringRemove(line, remove2 " , " remove2 "," remove2)
+@@ -356,7 +362,7 @@
+ 			mod_count += 1, texts := [], values := []
+ 			Loop, Parse, A_LoopField, `n
+ 			{
+-				If (A_Index = 1) || InStr(A_LoopField, Lang_Trans("items_deliriumreward")) || (SubStr(A_LoopField, 1, 1) = "(")
++				If (A_Index = 1) || InStr(A_LoopField, Lang_Trans("items_deliriumreward")) || (SubStr(A_LoopField, 1, 1) = "(" || SubStr(A_LoopField, 1, 1) = "（")
+ 					Continue
+ 				Mapinfo_Lineparse(Iteminfo_ModRangeRemove(A_LoopField), text, value)
+ 				texts.Push(text)
+@@ -395,7 +401,7 @@
+ 			content.Push("originator")
+ 		Else If InStr(A_LoopField, " (enchant)")
+ 		{
+-			If (SubStr(A_LoopField, 1, 1) = "(")
++			If (SubStr(A_LoopField, 1, 1) = "(" || SubStr(A_LoopField, 1, 1) = "（")
+ 				Continue
+ 			Mapinfo_Lineparse(StrReplace(Iteminfo_ModRangeRemove(A_LoopField), " (enchant)"), enchant_text, enchant_value)
+ 			If InStr(A_LoopField, Lang_Trans("mods_memory_magnitude"))
+@@ -416,7 +422,7 @@
+ 			expedition_area := LLK_StringCase(A_LoopField)
+ 		Else If InStr(A_LoopField, " (implicit)")
+ 		{
+-			If (SubStr(A_LoopField, 1, 1) = "(")
++			If (SubStr(A_LoopField, 1, 1) = "(" || SubStr(A_LoopField, 1, 1) = "（")
+ 				Continue
+ 			Mapinfo_Lineparse(StrReplace(Iteminfo_ModRangeRemove(A_LoopField), " (implicit)"), implicit_text, implicit_value)
+ 			If (mods[implicit_text].type = "expedition")
+@@ -431,6 +437,8 @@
+ 				Else map[key][settings.mapinfo.IDs[mods[implicit_text].id].rank].Push([pushtext, mods[implicit_text].id])
+ 			}
+ 		}
++		Else If (settings.general.lang_client = "zh-TW") && RegExMatch(A_LoopField, "地圖（階級\s*(\d+)）", tier_match)
++			tier := tier_match1 + 0
+ 		Else If InStr(A_LoopField, Lang_Trans("items_maptier"))
+ 			tier := SubStr(A_LoopField, -1), tier += 0
+ 		Else
+@@ -481,7 +489,9 @@
+ 		}
+ 	}
+ 	Else name := item.itembase_copy
+-	name := Lang_Trim(name, vars.lang.items_mapname)
++	If (settings.general.lang_client = "zh-TW") && InStr(clip, "物品種類: 地圖")
++		name := item.name
++	Else name := Lang_Trim(name, vars.lang.items_mapname)
+ 
+ 	For key, val in db.mapinfo.localization
+ 		If InStr(name, key)

@@ -1,0 +1,12 @@
+/.upstream/
+/dist/
+/.bootstrap.py
+/.improve.py
+__pycache__/
+*.pyc
+*.ini
+*.log
+*.zip
+/.docs.py
+/.fix.py
+/.finalize.py

@@ -1,0 +1,11 @@
+--- a/Exile UI.ahk
++++ b/Exile UI.ahk
+@@ -333,6 +333,8 @@
+ 		If !game_config.language.language || (game_config.language.language = "en")
+ 			settings.general.lang_client0 := (!game_config.language.language && InStr(vars.log.file_location, "kakao") ? "ko-kr" : "english")
+ 		Else settings.general.lang_client0 := game_config.language.language
++		If FileExist("data\zh-TW\force-client.flag") && (settings.general.lang_client0 = "fr")
++			settings.general.lang_client0 := "zh-TW" ; preview: local Chinese client uses French config slot
+ 	}
+ 	Else vars.client.stream := 1, vars.client.fullscreen := "true"
+ 

@@ -1,0 +1,23 @@
+--- a/modules/omni-key.ahk
++++ b/modules/omni-key.ahk
+@@ -37,8 +37,8 @@
+ 		Return
+ 	}
+ 
+-	SendInput, % "^{c}"
+-	ClipWait, 0.1
++	SendInput, % (settings.general.lang_client = "zh-TW" ? "^!{c}" : "^{c}")
++	ClipWait, 0.5
+ 
+ 	If Clipboard
+ 	{
+@@ -309,6 +309,9 @@
+ 			If (A_TickCount >= vars.omnikey.start + 200)
+ 				Return "relics"
+ 
++	If !vars.poe_version && settings.general.lang_client = "zh-TW" && InStr(clip, "物品種類: 地圖") && (item.rarity != Lang_Trans("items_unique")) && settings.features.mapinfo
++		Return "mapinfo"
++
+ 	If (!vars.poe_version && !LLK_PatternMatch(item.name "`n" item.itembase, "", ["Doryani", "Maple"]) && LLK_PatternMatch(item.name "`n" item.itembase, "", ["Map", "Chart", "Invitation", "Blueprint:", "Contract:", "Expedition Logbook"])
+ 	|| vars.poe_version && LLK_PatternMatch(item.name "`n" item.itembase, "", [Lang_Trans("items_waystone")]))
+ 	&& (item.rarity != Lang_Trans("items_unique"))
